@@ -1,0 +1,787 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To：宋居寒｜生日快乐</title>
+
+<style>
+:root {
+  --bg: #e9e1d4;
+  --paper: #f6efdf;
+  --envelope: #e9ddc9;
+  --envelope-dark: #d5c4a9;
+  --ink: #55483c;
+  --brown: #705746;
+  --gold: #ad8d6b;
+  --red: #a66c60;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Songti SC", "SimSun", "宋体", serif;
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+.scene {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px 15px;
+  position: relative;
+}
+
+/* =========================
+   背景纸张颗粒
+========================= */
+
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .15;
+  z-index: 10;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+}
+
+/* =========================
+   信封主体
+========================= */
+
+.envelope-wrap {
+  width: min(440px, 94vw);
+  perspective: 1200px;
+  transition: opacity .7s, transform .8s;
+}
+
+.envelope {
+  width: 100%;
+  aspect-ratio: 1.48;
+  position: relative;
+  cursor: grab;
+  touch-action: pan-y;
+  filter: drop-shadow(0 15px 20px rgba(65,48,31,.17));
+}
+
+.envelope:active {
+  cursor: grabbing;
+}
+
+.envelope-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .65s cubic-bezier(.2,.7,.3,1);
+}
+
+.envelope-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+/* 信封背面 */
+
+.env-back-face {
+  background: #dfd1bc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-decoration {
+  text-align: center;
+  color: #a88e70;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 5px;
+}
+
+.back-line {
+  width: 75px;
+  height: 1px;
+  background: #bca58a;
+  margin: 17px auto;
+}
+
+/* 信封正面 */
+
+.env-front-face {
+  transform: rotateY(180deg);
+  background: var(--envelope-dark);
+}
+
+.env-back {
+  position: absolute;
+  inset: 0;
+  background: #d5c4a9;
+}
+
+.env-front {
+  position: absolute;
+  inset: 0;
+  background: #e9ddc9;
+  clip-path: polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);
+  border: 1px solid #c7b69c;
+  z-index: 2;
+}
+
+.env-side {
+  position: absolute;
+  inset: 0;
+  background: #dfcfb6;
+  clip-path: polygon(0 0,50% 58%,0 100%);
+  opacity: .65;
+  z-index: 2;
+}
+
+.env-side.right {
+  clip-path: polygon(100% 0,50% 58%,100% 100%);
+}
+
+/* 信封封口 */
+
+.flap {
+  position: absolute;
+  inset: 0;
+  background: #eee3d1;
+  clip-path: polygon(0 0,100% 0,50% 59%);
+  transform-origin: top center;
+  transition: transform 1s ease;
+  z-index: 5;
+  border-top: 1px solid #c9b89f;
+}
+
+/* 空白红色火漆印章 */
+
+.seal {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #c58b7c, #a66c60 65%, #875348);
+  border: 1px solid #985d52;
+  z-index: 7;
+  box-shadow:
+    0 2px 5px #8c665044,
+    inset 0 1px 3px #ffffff33;
+  transition: opacity .5s;
+}
+
+/* 唯一操作提示 */
+
+.hint {
+  text-align: center;
+  margin-top: 38px;
+  color: #877663;
+  font-family: "Songti SC", "SimSun", "宋体", serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  animation: breathe 2.5s infinite;
+}
+
+@keyframes breathe {
+  0%,100% { opacity: .45; }
+  50% { opacity: 1; }
+}
+
+/* =========================
+   信件内页
+========================= */
+
+.letter-view {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(42,35,27,.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .8s, visibility .8s;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.letter-view.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 信纸 */
+
+.paper {
+  background:
+    linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)),
+    var(--paper);
+  width: min(700px, 100%);
+  height: min(88vh, 900px);
+  overflow-y: auto;
+  padding: 65px clamp(23px, 7vw, 75px) 55px;
+  box-shadow: 0 15px 50px #0003;
+  position: relative;
+  border: 1px solid #dfd2b9;
+  transform: translateY(35px) scale(.97);
+  transition: transform .8s;
+  scrollbar-color: #c5b39a transparent;
+  scrollbar-width: thin;
+
+  /* 内页全部统一宋体、字号、颜色 */
+  font-family: "Songti SC", "SimSun", "宋体", serif;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.paper * {
+  font-family: "Songti SC", "SimSun", "宋体", serif !important;
+  font-size: 15px !important;
+  color: var(--ink) !important;
+  font-weight: normal;
+}
+
+.letter-view.show .paper {
+  transform: translateY(0) scale(1);
+}
+
+/* 信纸内框：使用正常文档流包裹内容，让边框随整封信的实际长度延伸 */
+
+.paper-inner-frame {
+  border: 1px solid rgba(177,151,119,.28);
+  padding: 24px;
+  min-height: 100%;
+}
+
+@media(max-width:480px) {
+  .paper-inner-frame {
+    padding: 20px 16px;
+  }
+}
+
+/* 页眉 */
+
+.paper-header {
+  text-align: center;
+  letter-spacing: 5px;
+  margin-bottom: 38px;
+}
+
+/* 称呼 */
+
+.letter-title {
+  margin-bottom: 27px;
+}
+
+/* 正文 */
+
+.letter-body {
+  line-height: 2.1;
+  letter-spacing: .4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.letter-body p {
+  margin: 0 0 10px;
+  text-indent: 2em;
+}
+
+/* 落款 */
+
+.letter-body .signature {
+  margin-top: 36px;
+  text-align: left;
+  line-height: 2.1;
+}
+
+.signature p {
+  margin: 0;
+  text-indent: 0;
+}
+
+.signature .closing {
+  padding-left: 2em;
+}
+
+.signature .love {
+  padding-left: 0;
+}
+
+.signature .sign-name {
+  margin-top: 15px;
+  text-align: right;
+}
+
+.signature .sign-date {
+  text-align: right;
+}
+
+/* 页脚 */
+
+.paper-footer {
+  text-align: center;
+  letter-spacing: 5px;
+  margin-top: 45px;
+  padding-bottom: 10px;
+}
+
+/* 关闭按钮 */
+
+.close-btn {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  color: #f5ead9;
+  border: 1px solid #eee0ce77;
+  background: transparent;
+  padding: 9px 18px;
+  font-family: "Songti SC", "SimSun", "宋体", serif;
+  font-size: 14px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  z-index: 30;
+  transition: background .3s;
+}
+
+.close-btn:hover {
+  background: #ffffff22;
+}
+
+/* =========================
+   手机端适配
+========================= */
+
+@media(max-width:480px) {
+  .paper {
+    padding: 48px 25px 40px;
+    height: 90vh;
+  }
+
+  .paper,
+  .paper * {
+    font-size: 15px !important;
+  }
+
+  .paper-header {
+    margin-bottom: 28px;
+  }
+
+  .hint {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="grain"></div>
+
+<!-- =========================
+     信封场景
+========================= -->
+
+<div class="scene">
+
+  <div class="envelope-wrap" id="envelopeWrap">
+
+    <div class="envelope" id="envelope">
+
+      <div class="envelope-inner" id="envelopeInner">
+
+        <!-- 信封背面 -->
+
+        <div class="envelope-face env-back-face">
+          <div class="back-decoration">
+            <div>TO: SONG JUHAN</div>
+            <div class="back-line"></div>
+            <div>WITH LOVE</div>
+          </div>
+        </div>
+
+        <!-- 信封正面：不显示任何收件人文字 -->
+
+        <div class="envelope-face env-front-face">
+
+          <div class="env-back"></div>
+
+          <div class="env-side"></div>
+          <div class="env-side right"></div>
+
+          <div class="env-front"></div>
+
+          <div class="flap" id="flap"></div>
+
+          <div class="seal" id="seal"></div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="hint">
+      — 点击信封，开启一封生日来信 —
+    </div>
+
+  </div>
+</div>
+
+
+<!-- =========================
+     信件内容
+========================= -->
+
+<div class="letter-view" id="letterView">
+
+  <button class="close-btn" id="closeBtn">
+    收起信件 ✕
+  </button>
+
+  <article class="paper">
+
+    <div class="paper-header">
+      A LETTER TO YOU
+    </div>
+
+    <div class="paper-inner-frame">
+
+    <div class="letter-title">
+      居寒：
+    </div>
+
+    <div class="letter-body">
+
+<p>我提起笔，又后悔了。</p>
+
+<p>我不是一个擅长遣词造句的人，也许不该在你三十岁生日这样的重要日子，用一封不怎么浪漫的信尝试打动你的心。</p>
+
+<p>即便是这么说，你可能已经急得在那边原地转圈了；你一焦虑就会这样。可能恨不得立刻坐上飞机，回我们在北京的家，告诉我不需要做任何事来取悦你，因为你的一切早已属于我。</p>
+
+<p>所以，我这样笨拙，也许还是不动笔的好。一个和砖木土块打交道的工程师，在他那么懂得用词曲打动人心的另一半面前，简直是班门弄斧。</p>
+
+<p>可是有些话，我想要打电话和你说，又因为隔着手机屏幕看不到你的反应，越发觉得自说自话过于害臊。</p>
+
+<p>反倒是你，巡演期间每晚都要和我打电话，还总怪我匆匆挂断；说出去都不怕被人笑话。</p>
+
+<p>其实很多时候，我只是觉得听到你的嗓音却不能见到你，会更加多一点想念。不如就先把没说出口的写下来，以此为凭，以后不许你再无端指控我从来不对你说情话……</p>
+
+<p>也许这封信会被不小心混在粉丝的信和贺卡之间，也许你并不会在演唱会前读到。但如果小松有像我交代的那样，在演出一小时前把这封信转交给你，那么当你读到这里时，我应该已经在白云机场、赶往天河体育场的路上了。</p>
+
+<p>你才复出一年多。年末演出对你的工作来说尤为重要，却也格外辛苦，更别提今天还是你的生日。</p>
+
+<p>为了给你一个惊喜，我扯谎说最近工作太忙、抽不开身，只能在下半场赶到。换做几年前的你，可能要大闹别扭了，但今年你只是撅着嘴闷闷不乐了好几天。</p>
+
+<p>哎呀，我们居寒越来越像一个成熟稳重的大人了。</p>
+
+<p>不管怎么说，撒谎是我不好，对不起，我在这里给你道歉。当时我反反复复琢磨，到底该不该这样，因为我知道你事后肯定会惩罚我的不诚实，至于什么手段……我连想都不敢想。</p>
+
+<p>于是我去问了顾青裴，他说这样无敌好。我又问了周翔，他也说好，但让我起码在演唱会之前让你知道，不然他担心你会在台上伤心得哭花妆。</p>
+
+<p>我为了捍卫你在他们心里的形象，还说服他们你才没有那么娇气爱哭，私底下是一位非常有担当的大明星。</p>
+
+<p>就是不知道他们信没信。</p>
+
+<p>总之，希望现在告诉你我会来的消息不算太晚。其实这样做有点儿自私，我也知道，我好像还不太擅长制造惊喜。但愿你没有怨我。</p>
+
+<p>不用担心票，是能够很清楚看到你的VIP位置。我这个人说话算话，既然我承诺过会陪你过今后每一年的生日，我就不会食言。</p>
+
+<p>所以，待会儿在舞台上，千万不要胡乱分神，要注意安全。因为我就在台下看着你、想着你，哪儿也不去。</p>
+
+<p>我参加过很多很多场你的演唱会，在你风靡校园的十七岁，青涩却骄傲的二十岁，经历了风风雨雨的二十六岁，直到如今全线告罄的回归巡演；你的三十岁。每一次都独特，每一次也可爱、可贵。</p>
+
+<p>不知道除了“爱”以外，还有什么原因值得我这样做。应该没有了。</p>
+
+<p>所以，我爱你。</p>
+
+<p>我的爱不比别人多，都是满满当当的100%，曾经的我会想，我能给你的也许和其他粉丝也没什么不同。</p>
+
+<p>我的爱好很少，可能比别人要再少一些，与你无关的更是屈指可数：建筑模型、钓鱼、阅读。一统计起来，才发现这些都不算什么，都比不上我能分给你的爱，因为唯独这件事我坚持了整整十三年。</p>
+
+<p>有人说，人生在世不过三万天，我们好像已经走过三分之一了。虽然比你大两岁，但我在人生旅途上绕的远路好像也不比你少，所以我也不知道该如何开导如今也三十的你。其实年龄只是数字，即便你白发苍苍，那也是一个很有魅力的老头儿。</p>
+
+<p>不过我们之间最小的差距，也许就是年龄了。如果我们能克服家庭和价值的差异，争吵过后又把心拼起来，那接下来的两万多天应该也会平安顺遂。</p>
+
+<p>曾经我以为在我们之间横跨了七年的鸿沟已经无法跨越了，是你让我重新审视了这段关系；你，你做的一切坏事、蠢事、悔事。它们也在我人生的岁月里刻下痕迹，但我发现，我们的感情似乎比时间更加深厚。</p>
+
+<p>这是一句非常狂妄的宣称，可能是因为我和你待久了，也受你影响变得骄傲起来。</p>
+
+<p>无论演唱会的掌声多么热烈，灯光如何炫目，你永远是演唱会的焦点。可是这样熠熠生辉的你，你的目光，任谁看了都得陷进去的温柔漩涡，会在某一瞬间投向我。</p>
+
+<p>所以，每次我们的目光交汇，我都会默默告诉你，我爱你。永远很久，所以是一辈子。</p>
+
+<p>不知道在那些瞬间，你在想些什么呢？</p>
+
+<p>可能这就是原因。也是你给我的，真挚而无条件的底气。</p>
+
+<p>谢谢你为我做的一切，谢谢你让我愿意回头，谢谢你拉着我、爱我，让我拥有我所期望的一切。</p>
+
+<p>生日快乐，居寒。陪伴你已经成为了永久镌刻进我日常的习惯，细水长流这么多年，也许是再也没有办法割舍的了。</p>
+
+<p>祝愿你的三十岁，像南方冬日的阳光一样温暖，像江边的风一样自在轻盈。身体健康最重要，其次要过得开心，有什么不高兴都必须和我说。重返舞台不是一件容易的事情，但你一定会收获到更多成就，而我会一如既往地为你骄傲。</p>
+
+<p>等你，等待着你的演唱会圆满结束，我们应该先回酒店，或者去什么地方喝上一杯。我上网查过了，广州近郊就有看星星的野营地。如果你想，我们可以将夜景和璀璨星空都尽收眼底。</p>
+
+<p>无论在何处，我只希望你能感受到我的爱。它不声张，它不耀眼，但它的的确确是属于你的。</p>
+
+<p>在这个瞬息万变的世界里，如果我说有一颗沉闷却坚定的心脏，在每时每刻为你跳动。你会不会，可能也觉得满足和快乐？</p>
+
+<p>我不着急听到答案，因为我知道我们还有很长的未来要共同度过。</p>
+
+<p>……还是太矫情了。剩下的话，留到见面再说吧。</p>
+
+<div class="signature">
+  <p class="closing">此致</p>
+  <p class="love">爱你</p>
+  <p class="sign-name">你的何故</p>
+  <p class="sign-date">12.05</p>
+</div>
+
+    </div>
+
+    </div>
+
+    <div class="paper-footer">
+      — ENDLESS LOVE —
+    </div>
+
+  </article>
+</div>
+
+
+<!-- =========================
+     交互动画
+========================= -->
+
+<script>
+
+const envelope = document.getElementById('envelope');
+const envelopeInner = document.getElementById('envelopeInner');
+const flap = document.getElementById('flap');
+const seal = document.getElementById('seal');
+const wrap = document.getElementById('envelopeWrap');
+const view = document.getElementById('letterView');
+const closeBtn = document.getElementById('closeBtn');
+
+let opened = false;
+
+/* 信封翻面 */
+
+let rotation = 0;
+let startX = 0;
+let startRotation = 0;
+let dragging = false;
+let hasDragged = false;
+let suppressClick = false;
+
+envelope.addEventListener('pointerdown', (e) => {
+
+  if (opened) return;
+
+  dragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startRotation = rotation;
+
+  envelope.setPointerCapture(e.pointerId);
+
+  envelopeInner.style.transition = 'none';
+
+});
+
+envelope.addEventListener('pointermove', (e) => {
+
+  if (!dragging || opened) return;
+
+  const delta = e.clientX - startX;
+
+  if (Math.abs(delta) > 5) {
+    hasDragged = true;
+  }
+
+  rotation = Math.max(
+    0,
+    Math.min(180, startRotation + delta * 0.8)
+  );
+
+  envelopeInner.style.transform =
+    `rotateY(${rotation}deg)`;
+
+});
+
+envelope.addEventListener('pointerup', () => {
+
+  if (!dragging) return;
+
+  dragging = false;
+
+  envelopeInner.style.transition =
+    'transform .65s cubic-bezier(.2,.7,.3,1)';
+
+  if (hasDragged) {
+
+    rotation = rotation >= 90 ? 180 : 0;
+
+    suppressClick = true;
+
+    // 防止某些浏览器没有触发 click，
+    // 导致下一次正常点击被误拦截
+    setTimeout(() => {
+      suppressClick = false;
+    }, 350);
+
+  }
+
+  envelopeInner.style.transform =
+    `rotateY(${rotation}deg)`;
+
+});
+
+envelope.addEventListener('pointercancel', () => {
+
+  dragging = false;
+
+  envelopeInner.style.transition =
+    'transform .65s ease';
+
+  rotation = rotation >= 90 ? 180 : 0;
+
+  envelopeInner.style.transform =
+    `rotateY(${rotation}deg)`;
+
+});
+
+/* 点击开启信件 */
+
+envelope.addEventListener('click', () => {
+
+  if (suppressClick) {
+    suppressClick = false;
+    return;
+  }
+
+  if (!opened) {
+    openLetter();
+  }
+
+});
+
+/* 开启信件 */
+
+function openLetter() {
+
+  if (opened) return;
+
+  opened = true;
+
+  // 翻回信封正面
+  rotation = 180;
+
+  envelopeInner.style.transition =
+    'transform .6s ease';
+
+  envelopeInner.style.transform =
+    'rotateY(180deg)';
+
+  // 打开信封封口
+  setTimeout(() => {
+
+    flap.style.transform = 'rotateX(180deg)';
+    seal.style.opacity = '0';
+
+  }, 200);
+
+  // 信封淡出
+  setTimeout(() => {
+
+    wrap.style.opacity = '0';
+    wrap.style.transform =
+      'translateY(-35px) scale(.94)';
+
+  }, 850);
+
+  // 显示内页
+  setTimeout(() => {
+
+    view.classList.add('show');
+    document.body.style.overflow = 'hidden';
+
+  }, 1250);
+
+}
+
+/* 收起信件 */
+
+function closeLetter() {
+
+  view.classList.remove('show');
+
+  document.body.style.overflow = '';
+
+  setTimeout(() => {
+
+    flap.style.transform = '';
+    seal.style.opacity = '1';
+
+    wrap.style.opacity = '1';
+    wrap.style.transform = '';
+
+    rotation = 0;
+
+    envelopeInner.style.transition =
+      'transform .65s ease';
+
+    envelopeInner.style.transform =
+      'rotateY(0deg)';
+
+    opened = false;
+
+  }, 650);
+
+}
+
+closeBtn.addEventListener('click', closeLetter);
+
+/* ESC 关闭 */
+
+document.addEventListener('keydown', (e) => {
+
+  if (e.key === 'Escape' && opened) {
+    closeLetter();
+  }
+
+});
+
+</script>
+
+</body>
+</html>
